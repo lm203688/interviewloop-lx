@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Practice job interviews locally. Paste a job description, generate behavioral and technical questions with your own Gemini key, answer in text, get scored feedback, and review weak answers with spaced repetition. No servers, no accounts, no telemetry." />
+  <title>InterviewLoop — Local AI mock interview practice</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <meta name="theme-color" content="#6d28d9" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+</head>
+<body data-theme="light">
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon-44.svg" alt="" width="28" height="28" />
+      <div>
+        <h1>InterviewLoop</h1>
+        <p class="tagline">Local AI mock interview practice</p>
+      </div>
+    </div>
+    <nav id="nav"></nav>
+  </header>
+
+  <main id="module-mount"></main>
+
+  <footer>
+    <p class="muted">InterviewLoop — Local AI mock interview practice. All data stays on your device.</p>
+  </footer>
+
+  <script>window.PRODUCT_CONFIG = {
+  "name": "InterviewLoop",
+  "modules": [
+    "db",
+    "stats",
+    "csv-export",
+    "gemini-extract",
+    "settings",
+    "limit",
+    "interviews"
+  ],
+  "primaryTab": "interviews",
+  "modulesCfg": {
+    "db": {
+      "name": "interviewloop",
+      "version": 1,
+      "stores": [
+        {
+          "name": "questions",
+          "keyPath": "id",
+          "autoIncrement": true,
+          "indexes": [
+            {
+              "name": "type",
+              "keyPath": "type"
+            },
+            {
+              "name": "role",
+              "keyPath": "role"
+            },
+            {
+              "name": "due",
+              "keyPath": "due"
+            }
+          ]
+        }
+      ]
+    },
+    "stats": {
+      "source": "questions",
+      "metrics": [
+        {
+          "key": "count",
+          "label": "Questions",
+          "op": "count"
+        },
+        {
+          "key": "avgScore",
+          "label": "Avg score",
+          "op": "avg",
+          "field": "score"
+        },
+        {
+          "key": "due",
+          "label": "To review",
+          "op": "due"
+        }
+      ],
+      "table": {
+        "title": "By type",
+        "columns": [
+          "Type",
+          "Count"
+        ],
+        "rows": "cat",
+        "groupBy": "type",
+        "sumField": "id"
+      }
+    },
+    "csv-export": {
+      "columns": [
+        "role",
+        "type",
+        "question",
+        "answer",
+        "score",
+        "feedback",
+        "source",
+        "createdAt"
+      ],
+      "source": "questions",
+      "fileName": "interview-questions.csv",
+      "jsonFileName": "interview-questions.json"
+    },
+    "settings": {
+      "storageKey": "interviewloop_ai_key",
+      "providers": [
+        {
+          "id": "gemini",
+          "label": "Gemini",
+          "supported": true
+        },
+        {
+          "id": "openai",
+          "label": "OpenAI",
+          "supported": false
+        },
+        {
+          "id": "anthropic",
+          "label": "Anthropic",
+          "supported": false
+        }
+      ]
+    },
+    "limit": {
+      "prefix": "interviewloop_ai_",
+      "max": 20
+    }
+  },
+  "ai": {
+    "prompt": "You are a JSON-returning assistant. Follow the instruction and respond with JSON only.",
+    "required": [],
+    "mock": {
+      "questions": [
+        { "type": "behavioral", "question": "Tell me about a time you had to meet a tight deadline. How did you handle it?" },
+        { "type": "technical", "question": "How would you optimize a slow API endpoint?" },
+        { "type": "behavioral", "question": "Describe a conflict with a teammate and how you resolved it." },
+        { "type": "technical", "question": "Explain the difference between a function and a closure." },
+        { "type": "technical", "question": "How do you ensure your code is testable?" }
+      ]
+    }
+  },
+  "about": {
+    "name": "InterviewLoop",
+    "body": "<p>InterviewLoop is a local mock-interview practice tool. Paste a job description, generate behavioral and technical questions with AI (your own key), answer in text, get scored feedback by dimension, and review weak answers with spaced repetition. No servers, no accounts, no telemetry — all data stays on your device.</p><h3>AI</h3><p>Question generation and grading use a bring-your-own-key model: requests go directly from your browser to Gemini. We are not in the middle, we do not store your key, and your key is held only for the session.</p><h3>Limits</h3><p>Free plan allows up to 10 manual questions and 20 AI generations per month (soft limit). Pro removes the limits.</p>"
+  },
+  "vendorFsrs": false
+};
+</script>
+  <script type="module" src="js/boot.js"></script>
+</body>
+</html>
